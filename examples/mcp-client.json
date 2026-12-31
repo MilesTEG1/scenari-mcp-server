@@ -1,10 +1,10 @@
 {
   "mcpServers": {
     "scenari": {
-      "command": "/absolute/path/to/scenari-mcp/.venv/bin/scenari-mcp",
+      "command": "/absolute/path/to/scenari-mcp-server/.venv/bin/scenari-mcp-server",
       "args": [
         "--env-file",
-        "/absolute/path/to/scenari-mcp/.env"
+        "/absolute/path/to/scenari-mcp-server/.env"
       ]
     }
   }

@@ -1,15 +1,15 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "scenari-course-authoring",
-  "version": "0.3.0",
-  "description": "Teacher-led digital-forensics course co-design with Bloom alignment, practical evidence, Scenari discovery and checked native Dokiel creation and updates.",
-  "keywords": ["scenari", "dokiel", "digital-forensics", "course-design"],
+  "name": "scenari-mcp-server",
+  "version": "2026.12-1",
+  "description": "Universal MCP server for SCENARI editorial chains (Canoprof, Opale, Dokiel, Topaze...): discovery, search, link graph and schema-checked XML authoring.",
+  "keywords": ["scenari", "canoprof", "opale", "dokiel", "topaze", "mcp", "xml"],
   "extensions": {
     "com.openai": {
       "requires_local_executor": true,
       "interface": {
-        "displayName": "Scenari Course Co-design",
-        "shortDescription": "Design practical forensic courses with the teacher."
+        "displayName": "SCENARI MCP Server",
+        "shortDescription": "Explore, search, map link graphs and safely author SCENARI XML items."
       }
     }
   }

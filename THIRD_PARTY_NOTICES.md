@@ -1,24 +1,27 @@
-# Third-party components
+# Third-Party Notices & Attribution / Mentions tierces et attribution
 
-The MIT license covers this project's original MCP adapter, skill, documentation
-and deployment examples. It does not relicense dependencies or grant rights to
-Scenari/Dokiel names, logos, model packs, container images or course materials.
+## Upstream Attribution / Attribution amont
+
+`scenari-mcp-server` is a fork and universal multi-model evolution of
+[`forensicxlab/scenari-mcp`](https://github.com/forensicxlab/scenari-mcp)
+(Copyright (c) 2026 ForensicXlab, MIT License).
+
+`scenari-mcp-server` est un fork et une évolution universelle multi-modèles de
+[`forensicxlab/scenari-mcp`](https://github.com/forensicxlab/scenari-mcp)
+(Copyright (c) 2026 ForensicXlab, licence MIT).
+
+## License Scope / Périmètre de la licence
+
+The MIT license covers this project's MCP server, universal authoring guidance,
+tests and documentation. It does not relicense third-party dependencies or grant
+rights to SCENARI, Canoprof, Opale, Dokiel or Topaze names, logos, model packs,
+or editorial contents.
 
 Python dependency versions and upstream locations are recorded in `uv.lock`.
 They are installed separately and retain their own licenses. In particular,
-`scenaripy-api` and `scsuitestarter-6-5` are upstream Scenari libraries; consult
-their distributed license metadata before redistributing dependencies or a
-combined binary distribution. The source ZIP contains no vendored libraries.
+`scenaripy-api` and `scsuitestarter-6-5` are upstream SCENARI Python libraries;
+consult their distributed license metadata before redistributing dependencies or
+a combined binary distribution. The source ZIP contains no vendored libraries.
 
-The Compose example downloads `scenari/suite-starter` from its publisher. The
-image and separately installed Dokiel packs remain governed by their upstream
-terms. They are not bundled in this repository or its release ZIPs.
-The optional tar-compat image installs the distribution's `libarchive-tools`
-package separately; that package retains its upstream licensing.
-
-Private deployment pilots, branded Styler sources, native workspace exports,
-screenshots and training evidence from development are excluded from the public
-release. The optional Kasm block described by the skill requires a separately
-provided compatible implementation.
-
-This is an independent integration, not an official Scenari product.
+This is an independent open-source integration, not an official SCENARI,
+Kelis or Réseau Canopé product.

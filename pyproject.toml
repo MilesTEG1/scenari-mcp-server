@@ -3,13 +3,14 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "scenari-mcp"
-version = "0.3.0"
-description = "Native Dokiel authoring and teacher-led digital-forensics course design over MCP"
+name = "scenari-mcp-server"
+version = "2026.12.1"
+description = "Universal MCP server for SCENARI editorial chains (Canoprof, Opale, Dokiel, Topaze...): discovery, search, link graph and schema-checked XML authoring."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12"
+keywords = ["scenari", "canoprof", "opale", "dokiel", "mcp", "mcp-server", "xml"]
 dependencies = [
   "mcp>=2.3,<3",
   "scenaripy-api==6.5.3",
@@ -21,11 +22,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/forensicxlab/scenari-mcp"
-Repository = "https://github.com/forensicxlab/scenari-mcp"
-Issues = "https://github.com/forensicxlab/scenari-mcp/issues"
+Homepage = "https://github.com/MilesTEG1/scenari-mcp-server"
+Repository = "https://github.com/MilesTEG1/scenari-mcp-server"
+Issues = "https://github.com/MilesTEG1/scenari-mcp-server/issues"
 
 [project.scripts]
+scenari-mcp-server = "scenari_mcp.__main__:main"
 scenari-mcp = "scenari_mcp.__main__:main"
 
 [dependency-groups]
@@ -33,7 +35,7 @@ dev = ["pytest>=8,<10", "ruff>=0.14,<1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["live: read-only integration against a configured Scenari instance"]
+markers = ["live: read-only integration against a configured SCENARI instance"]
 
 [tool.ruff]
 target-version = "py312"
@@ -42,21 +44,44 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/scenari_mcp"]
+
 [tool.hatch.build.targets.wheel.force-include]
-"skills/scenari-forensics-course-design" = "scenari_mcp/_skills/scenari-forensics-course-design"
+"skills/scenari-authoring" = "scenari_mcp/_skills/scenari-authoring"
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "/src", "/skills", "/scripts/run_plugin.py", "/scripts/smoke_test.py",
-  "/scripts/write_smoke_test.py", "/scripts/init_local.py", "/scripts/build_plugin.py",
-  "/scripts/build_public_release.py", "/tests/conftest.py", "/tests/test_client.py",
-  "/tests/test_config.py", "/tests/test_writing.py", "/tests/test_stdio.py",
-  "/tests/test_packaging.py", "/tests/test_release.py", "/pyproject.toml", "/uv.lock",
-  "/README.md", "/.python-version", "/.env.example", "/plugin.json", "/mcp.json",
-  "/LICENSE", "/THIRD_PARTY_NOTICES.md", "/CONTRIBUTING.md", "/SECURITY.md",
-  "/docs/container-quickstart.md", "/docs/releasing.md", "/deploy/scenari/compose.yaml",
-  "/deploy/scenari/compose.tar-compat.yaml", "/deploy/scenari/Dockerfile.tar-compat",
-  "/deploy/scenari/tar-compat.sh",
-  "/deploy/scenari/.dockerignore",
-  "/.gitignore", "/.github/workflows/ci.yml", "/examples/mcp-client.json",
+  "/src",
+  "/skills",
+  "/scripts/run_plugin.py",
+  "/scripts/smoke_test.py",
+  "/scripts/write_smoke_test.py",
+  "/scripts/build_plugin.py",
+  "/scripts/build_public_release.py",
+  "/tests/conftest.py",
+  "/tests/test_client.py",
+  "/tests/test_config.py",
+  "/tests/test_graph.py",
+  "/tests/test_writing.py",
+  "/tests/test_stdio.py",
+  "/tests/test_packaging.py",
+  "/tests/test_release.py",
+  "/pyproject.toml",
+  "/uv.lock",
+  "/README.md",
+  "/README.en.md",
+  "/.python-version",
+  "/.env.example",
+  "/.gitleaks.toml",
+  "/plugin.json",
+  "/mcp.json",
+  "/LICENSE",
+  "/THIRD_PARTY_NOTICES.md",
+  "/CONTRIBUTING.md",
+  "/SECURITY.md",
+  "/docs/releasing.md",
+  "/.gitignore",
+  "/.github/workflows/ci.yml",
+  "/examples/mcp-client.json",
 ]

@@ -110,13 +110,19 @@ class AuthoringClient(ScenariClient):
             raise ScenariError(
                 "INVALID_XML", "Supply well-formed XML without DTDs or entities."
             ) from None
+        expected_local = model.split("_", 1)[1] if "_" in model else model
+        child_tag = root[0].tag if len(root) == 1 else ""
+        child_local = child_tag.split("}", 1)[-1] if "}" in child_tag else ""
         if (
             root.tag != f"{{{SC_NS}}}item"
             or len(root) != 1
-            or root[0].tag != f"{{{DK_NS}}}{model.removeprefix('dk_')}"
+            or not child_local
+            or child_local != expected_local
+            or (model.startswith("dk_") and child_tag != f"{{{DK_NS}}}{expected_local}")
         ):
             raise ScenariError(
-                "MODEL_MISMATCH", "XML must contain one sc:item child matching the Dokiel model."
+                "MODEL_MISMATCH",
+                "XML must contain one namespaced sc:item child matching the target model.",
             )
         installed = {t["model"] for t in self.chain.itemType.list(workspace)}
         if model not in installed:
@@ -168,7 +174,7 @@ class AuthoringClient(ScenariClient):
             "writes_enabled": self.settings.enable_writes,
             "write_applied": False,
             "validation": "Local structure, installed model and existing links checked. "
-            "Full Dokiel validation is performed by Scenari after saving.",
+            "Full model validation is performed by Scenari after saving.",
         }
 
     def create_item(
