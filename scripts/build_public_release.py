@@ -11,6 +11,7 @@ PUBLIC_TESTS = (
     "conftest.py",
     "test_client.py",
     "test_config.py",
+    "test_graph.py",
     "test_writing.py",
     "test_stdio.py",
     "test_packaging.py",
@@ -23,6 +24,7 @@ def build_release(root: Path = ROOT, output: Path | None = None) -> Path:
         root / path
         for path in [
             ".gitignore",
+            ".gitleaks.toml",
             ".github/workflows/ci.yml",
             "scripts/build_plugin.py",
             "scripts/build_public_release.py",
@@ -38,7 +40,7 @@ def build_release(root: Path = ROOT, output: Path | None = None) -> Path:
         ):
             raise ValueError("Release input must be a regular file inside the project.")
     version = json.loads((root / "plugin.json").read_text())["version"]
-    output = output or root / "dist" / f"scenari-mcp-{version}-source.zip"
+    output = output or root / "dist" / f"scenari-mcp-server-{version}-source.zip"
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(set(files)):

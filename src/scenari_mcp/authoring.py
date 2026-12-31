@@ -168,10 +168,10 @@ class Publication(StrictModel):
 
 
 class XmlItem(StrictModel):
-    """Advanced escape hatch: supplied native XML, not a generic HTTP request."""
+    """Universal SCENARI XML item: supplied native XML for any installed model."""
 
     kind: Literal["xml"]
-    model: Annotated[str, Field(pattern=r"^dk_[A-Za-z0-9_]+$", max_length=100)]
+    model: Annotated[str, Field(pattern=r"^[A-Za-z0-9_]+$", max_length=100)]
     xml: Annotated[str, Field(min_length=1, max_length=10485760)]
 
 

@@ -1,4 +1,13 @@
-"""Editorial guidance keyed by real Dokiel model IDs, never an invented creation schema."""
+"""Editorial guidance keyed by real SCENARI model IDs, never an invented creation schema."""
+
+MODEL_FAMILIES = {
+    "cp_": ("canoprof", "Canoprof"),
+    "op_": ("opale", "Opale"),
+    "dk_": ("dokiel", "Dokiel"),
+    "tz_": ("topaze", "Topaze"),
+    "sf_": ("core", "SCENARI Core"),
+    "sfile_": ("core", "SCENARI Core"),
+}
 
 DOKIEL_TYPES = {
     "dk_concept": ("Concept", "Explain a notion or topic."),
@@ -55,11 +64,22 @@ DOKIEL_TYPES = {
 }
 
 
+def infer_family(model: str | None) -> str:
+    if not model:
+        return "unknown"
+    for prefix, (family, _) in MODEL_FAMILIES.items():
+        if model.startswith(prefix):
+            return family
+    return "unknown"
+
+
 def describe_type(model: str | None, signature: str | None) -> dict:
+    family = infer_family(model)
     result = {
         "model": model,
         "signature": signature,
-        "is_dokiel": bool(model and model.startswith("dk_")),
+        "family": family,
+        "is_dokiel": family == "dokiel",
     }
     if model in DOKIEL_TYPES:
         result["label"], result["purpose"] = DOKIEL_TYPES[model]

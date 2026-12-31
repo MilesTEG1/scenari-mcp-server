@@ -1,0 +1,18 @@
+title = "scenari-mcp-server Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow synthetic test fixtures and placeholder examples"
+paths = [
+  '''^\.env\.example$''',
+  '''^tests/''',
+  '''^examples/''',
+]
+stopwords = [
+  "replace-with-your-password",
+  "test-secret",
+  "example.test",
+  "example.org",
+]

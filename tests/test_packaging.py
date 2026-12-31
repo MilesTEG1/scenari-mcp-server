@@ -7,6 +7,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+from scenari_mcp import RELEASE_VERSION, __version__
 from scenari_mcp.guidance import DOCUMENTS, get_guidance, read_section, skill_root
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +31,7 @@ def test_plugin_zip_excludes_secrets_and_preserves_skill_files(tmp_path):
     with zipfile.ZipFile(archive) as z:
         names = set(z.namelist())
         assert {"plugin.json", "mcp.json", "scripts/run_plugin.py", "uv.lock"} <= names
-        assert "skills/scenari-forensics-course-design/SKILL.md" in names
+        assert "skills/scenari-authoring/SKILL.md" in names
         assert len([name for name in names if "/references/" in name]) == 3
         assert ".env" not in names
         assert ".env.example" in names
@@ -71,4 +72,5 @@ def test_plugin_launcher_uses_explicit_config_from_another_directory(tmp_path):
         text=True,
     )
     assert result.returncode == 0
-    assert result.stdout.strip() == json.loads((ROOT / "plugin.json").read_text())["version"]
+    assert result.stdout.strip() == __version__
+    assert json.loads((ROOT / "plugin.json").read_text())["version"] == RELEASE_VERSION

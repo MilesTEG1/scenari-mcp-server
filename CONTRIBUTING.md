@@ -1,28 +1,50 @@
-# Contributing
+# Contribuer / Contributing
 
-Use Python 3.12+ and uv. From the checkout:
+## 🇫🇷 Français
+
+### Environnement de développement
+
+Nécessite **Python 3.12+** et [`uv`](https://docs.astral.sh/uv/). Depuis la racine du dépôt :
 
 ```sh
 uv sync --locked
 uv run pytest -q
 uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
+gitleaks detect --source=. -v
 ```
 
-Offline tests use a loopback fake API and stdio MCP subprocesses. No live server
-or credentials are required. Test against a disposable Dokiel workspace when
-checking integration behavior. Never submit real evidence, credentials, access
-URLs, workspace exports or personal paths in a PR or issue.
+### Règles de contribution
 
-For changes to writes, cover invalid references, failed read-back, concurrency
-and the distinction between an accepted PUT and verified valid content. Preserve
-the write opt-in, transport allowlist and no-automatic-retry behavior. Do not
-print application logs to stdout: it carries the stdio MCP protocol.
+- Les tests hors-ligne utilisent une API SCENARI factice sur loopback (`127.0.0.1`) et de vrais sous-processus MCP `stdio` : aucun serveur SCENARI réel n'est requis.
+- Ne soumettez **jamais** d'identifiants, d'URL privées, de chemins personnels, ni d'archives `.scar` réelles dans une Pull Request.
+- Pour toute modification touchant les écritures :
+  - préservez le verrou `SCENARI_ENABLE_WRITES=false` par défaut ;
+  - préservez la liste blanche HTTP, la vérification `expected_sha256`, la validation `defusedxml` et l'absence de retry automatique après un `PUT` ;
+  - ne loguez jamais sur `stdout` (réservé exclusivement au protocole MCP `stdio`).
+- Maintenez la cohérence des versions entre `pyproject.toml` (PEP 440, ex. `2026.12.1`), `src/scenari_mcp/__init__.py` (`__version__` et `RELEASE_VERSION`, ex. `2026.12-1`) et `plugin.json`.
+- Les contributions sont soumises sous licence **MIT**.
 
-Keep version values in `pyproject.toml`, `plugin.json` and
-`src/scenari_mcp/__init__.py` consistent. Run both release builders after changing
-packaging. Changes to teacher guidance should preserve teacher co-design, Bloom
-alignment, evidence-grounded practical work and semantic Dokiel item selection.
+---
 
-Contributions are submitted under the project's MIT license. Include validation
-results and a short explanation of the resulting behavior with each PR.
+## 🇬🇧 English
+
+### Development setup
+
+Requires **Python 3.12+** and [`uv`](https://docs.astral.sh/uv/). From the repository root:
+
+```sh
+uv sync --locked
+uv run pytest -q
+uv run ruff check src tests scripts
+uv run ruff format --check src tests scripts
+gitleaks detect --source=. -v
+```
+
+### Guidelines
+
+- Offline tests run against a local loopback SCENARI fixture and real stdio MCP subprocesses; no live server or credentials are needed.
+- Never submit credentials, private URLs, personal local paths, or real `.scar` workspace exports in a PR or issue.
+- Preserve read-only-by-default writes, the strict HTTP allowlist, `expected_sha256` preflight checks, `defusedxml` parsing, and no automatic retry on uncertain `PUT`s. Never write logs to `stdout`.
+- Keep versions synchronized across `pyproject.toml`, `src/scenari_mcp/__init__.py`, and `plugin.json`.
+- Contributions are submitted under the project's **MIT** license.

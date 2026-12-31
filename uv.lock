@@ -885,8 +885,8 @@ wheels = [
 ]
 
 [[package]]
-name = "scenari-mcp"
-version = "0.3.0"
+name = "scenari-mcp-server"
+version = "2026.12.1"
 source = { editable = "." }
 dependencies = [
     { name = "defusedxml" },

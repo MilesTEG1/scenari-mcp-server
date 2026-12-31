@@ -6,7 +6,7 @@ from dataclasses import replace
 import pytest
 from pydantic import ValidationError
 
-from scenari_mcp.authoring import ITEM_ADAPTER, render_item
+from scenari_mcp.authoring import ITEM_ADAPTER, XmlItem, render_item
 from scenari_mcp.client import ScenariError
 from scenari_mcp.writing import AuthoringClient, ContentSession
 
@@ -222,3 +222,28 @@ def test_native_extensions_and_bibliography_round_trip(api):
             c.create_item(W, "/website.ref", url)
         assert c.create_item(W, "/website.url", url)["verified"]
         assert c.create_item(W, "/source.ref", bib)["verified"]
+
+
+def test_universal_xml_canoprof_and_opale_round_trip(api):
+    with AuthoringClient(replace(api.settings, enable_writes=True)) as c:
+        cp_item = XmlItem(
+            kind="xml",
+            model="cp_textActivity",
+            xml=(
+                '<sc:item xmlns:sc="http://www.utc.fr/ics/scenari/v3/core" '
+                'xmlns:cp="canope.fr:canoprof">'
+                "<cp:textActivity><cp:textActivityM/></cp:textActivity></sc:item>"
+            ),
+        )
+        res = c.create_item("other-test", "/activite.xml", cp_item)
+        assert res["write_applied"] is True
+        assert res["verified"] is True
+        assert res["saved_model"] == "cp_textActivity"
+
+        wrong = XmlItem(
+            kind="xml",
+            model="op_expM",
+            xml=cp_item.xml,
+        )
+        with pytest.raises(ScenariError, match="MODEL_MISMATCH"):
+            c.preview_item("other-test", wrong)
