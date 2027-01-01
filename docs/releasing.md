@@ -1,51 +1,40 @@
-# Prepare a public release
+# Publier une version / Preparing a Release
 
-The development directory can contain private local pilots. Publish the clean
-source snapshot built below, not an unfiltered copy of the directory.
+## 🇫🇷 Nomenclature CalVer (`AAAA.MM-X`)
+
+`scenari-mcp-server` utilise un versionnage calendaire **CalVer** :
+
+- **Format de release & tag Git** : `AAAA.MM-X` (ex. `2026.12-1`, puis `2026.12-2` pour un correctif dans le même mois, `2027.01-1` le mois suivant).
+- **Correspondance PEP 440 (`pyproject.toml`)** : `AAAA.MM.X` (ex. `2026.12.1` pour `2026.12-1`), afin de respecter la spécification Python PEP 440 exigée par `uv`/`hatchling`.
+- Les fichiers à garder synchronisés lors d'une montée de version :
+  - `pyproject.toml` → `version = "AAAA.MM.X"`
+  - `src/scenari_mcp/__init__.py` → `__version__ = "AAAA.MM.X"` et `RELEASE_VERSION = "AAAA.MM-X"`
+  - `plugin.json` → `"version": "AAAA.MM-X"`
+  - `uv.lock` → rafraîchi via `uv lock`
+
+### Checklist de vérification avant release
 
 ```sh
 uv sync --locked
 uv run pytest -q
 uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
+gitleaks detect --source=. -v
 uv run python scripts/build_public_release.py
 uv run python scripts/build_plugin.py
 uv build
 ```
 
-`dist/scenari-mcp-0.3.0-source.zip` is the repository snapshot. It includes the MCP,
-skill, offline tests, Compose quick start, documentation, MIT license and CI.
-`dist/scenari-course-authoring-0.3.0.zip` is the smaller MCP/skill plugin.
-Both builders use explicit allowlists. Generated configurations, installed
-libraries, local assets, course exports, receipts and private pilots are excluded.
+Les artefacts générés dans `dist/` :
+- `dist/scenari-mcp-server-<RELEASE_VERSION>-source.zip` : archive source publique propre.
+- `dist/scenari-mcp-server-<RELEASE_VERSION>.zip` : archive plugin MCP + guide d'édition.
+- `dist/scenari_mcp_server-<PEP440_VERSION>-py3-none-any.whl` et `.tar.gz` : paquets Python standard.
 
-The repository is [forensicxlab/scenari-mcp](https://github.com/forensicxlab/scenari-mcp).
-The MIT copyright holder is **ForensicXlab**, as recorded in `LICENSE`. Dependency
-and Scenari asset licenses remain separate; see `THIRD_PARTY_NOTICES.md`.
+---
 
-Before a release, extract the source ZIP into a fresh directory, run
-`uv sync --locked` and the offline tests there, and inspect the files. Review the
-Git diff in this public checkout before committing. Keep private development
-history and deployment data outside this repository.
+## 🇬🇧 CalVer Release Scheme (`YYYY.MM-X`)
 
-For a prepared checkout with `origin` already configured:
-
-```sh
-git status --short
-git diff
-# Stage only the reviewed public files, then commit.
-git add .
-git diff --cached --stat
-git commit -m "Prepare open-source MCP and container quick start"
-# Push when you are ready to publish the commit.
-git push origin main
-```
-
-Enable GitHub private vulnerability reporting if desired. `SECURITY.md` describes
-private reporting without assuming the feature is already enabled. The build
-scripts create local artifacts; they never commit, push or upload.
-
-Release versions must agree in `pyproject.toml`, `plugin.json` and
-`src/scenari_mcp/__init__.py`; refresh `uv.lock` after metadata changes. Attach
-reviewed archives to a tag/release if desired. The CI workflow runs offline tests,
-lint and packaging; it does not claim an unattended Dokiel container integration test.
+- **Release / Git tag format**: `YYYY.MM-X` (e.g. `2026.12-1`, `2026.12-2`, …).
+- **PEP 440 package version (`pyproject.toml`)**: `YYYY.MM.X` (e.g. `2026.12.1`).
+- Keep `pyproject.toml`, `src/scenari_mcp/__init__.py`, `plugin.json`, and `uv.lock` synchronized before tagging.
+- Run tests, Ruff, Gitleaks, and the release builders above before publishing a GitHub Release.

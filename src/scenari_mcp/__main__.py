@@ -14,7 +14,7 @@ from .server import create_server
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Scenari/Dokiel discovery and authoring over stdio."
+        description="Universal SCENARI discovery, link graph and XML authoring over stdio."
     )
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument(

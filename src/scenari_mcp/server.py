@@ -65,27 +65,37 @@ def create_server(
 
     @server.tool(annotations=annotations)
     def check_connection() -> dict[str, Any]:
-        """Check authentication, report the actual server version and discover Dokiel workspaces.
+        """Check authentication, report the actual server version and discover all workspaces.
 
         Does not change server state.
         """
         return invoke("check_connection")
 
     @server.tool(annotations=annotations)
-    def list_workspaces(dokiel_only: bool = True) -> dict[str, Any]:
-        """List accessible workspaces with exact codes, model versions and extensions.
+    def list_workspaces(
+        model_filter: str | None = None, dokiel_only: bool = False
+    ) -> dict[str, Any]:
+        """List accessible SCENARI workspaces with exact codes, model versions and extensions.
 
-        Defaults to Dokiel only.
+        Optionally filter by model_filter (e.g. 'canoprof', 'opale', 'dokiel', 'topaze').
         """
-        return invoke("list_workspaces", dokiel_only=dokiel_only)
+        return invoke("list_workspaces", model_filter=model_filter, dokiel_only=dokiel_only)
 
     @server.tool(annotations=annotations)
-    def list_item_types(workspace: Workspace, dokiel_only: bool = True) -> dict[str, Any]:
-        """Discover installed item model IDs and signatures, with guidance for known Dokiel types.
+    def list_item_types(
+        workspace: Workspace, model_prefix: str | None = None, dokiel_only: bool = False
+    ) -> dict[str, Any]:
+        """Discover installed item model IDs and signatures for any SCENARI workspace.
 
-        This is a type catalogue, not a creation schema.
+        Optionally filter by model_prefix (e.g. 'cp_', 'op_', 'dk_', 'tz_').
+        This is a type catalogue, not a nested XML schema.
         """
-        return invoke("list_item_types", workspace=workspace, dokiel_only=dokiel_only)
+        return invoke(
+            "list_item_types",
+            workspace=workspace,
+            model_prefix=model_prefix,
+            dokiel_only=dokiel_only,
+        )
 
     @server.tool(annotations=annotations)
     def list_items(
@@ -96,6 +106,22 @@ def create_server(
         Includes folders and resource items; results are paginated.
         """
         return invoke("list_items", workspace=workspace, path=path, limit=limit, offset=offset)
+
+    @server.tool(annotations=annotations)
+    def get_workspace_tree(
+        workspace: Workspace,
+        path: Reference = "/",
+        max_depth: Annotated[int, Field(ge=1, le=10)] = 3,
+        max_items: Annotated[int, Field(ge=1, le=2000)] = 500,
+    ) -> dict[str, Any]:
+        """Explore a workspace subtree recursively up to max_depth and max_items."""
+        return invoke(
+            "get_workspace_tree",
+            workspace=workspace,
+            path=path,
+            max_depth=max_depth,
+            max_items=max_items,
+        )
 
     @server.tool(annotations=annotations)
     def search_items(
@@ -133,14 +159,42 @@ def create_server(
         return invoke("read_item", workspace=workspace, reference=reference)
 
     @server.tool(annotations=annotations)
+    def get_link_graph(
+        workspace: Workspace,
+        reference: Reference,
+        max_depth: Annotated[int, Field(ge=1, le=10)] = 3,
+        max_nodes: Annotated[int, Field(ge=1, le=500)] = 100,
+    ) -> dict[str, Any]:
+        """Traverse outgoing sc:refUri links recursively from an item.
+
+        Returns nodes, edges, broken_references, cycles and truncated flag.
+        """
+        return invoke(
+            "get_link_graph",
+            workspace=workspace,
+            reference=reference,
+            max_depth=max_depth,
+            max_nodes=max_nodes,
+        )
+
+    @server.tool(annotations=annotations)
+    def get_backlinks(
+        workspace: Workspace, reference: Reference, limit: PageSize = 50, offset: Offset = 0
+    ) -> dict[str, Any]:
+        """Find items in the workspace that reference the given item (incoming links)."""
+        return invoke(
+            "get_backlinks", workspace=workspace, reference=reference, limit=limit, offset=offset
+        )
+
+    @server.tool(annotations=annotations)
     def preview_item(workspace: Workspace, item: ItemSpec) -> dict[str, Any]:
         """Preview native XML; check installed model and existing links without writing.
 
-        Choose item.kind by meaning: procedure, guided_exercise, single_choice_quiz, definition,
-        bibliography, web_reference, concept, theory, assessment, module, tutorial or publication.
-        kind=xml accepts advanced native XML and a dk_* model ID. It checks basic structure,
-        not the full model grammar. Scenari performs full validation only after saving.
-        Read authoring guidance and agree substantial activities with the teacher first.
+        Prefer kind="xml" with any installed SCENARI model ID (cp_*, op_*, dk_*, tz_*).
+        Optional structured Dokiel kinds remain supported: procedure, guided_exercise,
+        single_choice_quiz, definition, bibliography, web_reference, concept, theory,
+        assessment, module, tutorial or publication.
+        Checks basic structure, not the full model grammar; Scenari validates on save.
         """
         return invoke("preview_item", workspace=workspace, item=item)
 
@@ -152,13 +206,12 @@ def create_server(
     def create_item(
         workspace: Workspace, path: Reference, item: ItemSpec, create_parents: bool = False
     ) -> dict[str, Any]:
-        """Create one native Dokiel item at a new absolute path. Requires writes enabled.
+        """Create one native SCENARI XML item at a new absolute path. Requires writes enabled.
 
-        Uses the same input as preview_item. Rejects existing files/folders and broken links.
-        Set create_parents=true only to intentionally create missing enclosing folders.
-        Create dependencies before items linking to them. Checks are not an atomic server lock.
-        Inspect write_applied, verified, status and content_matches; saving alone is insufficient.
-        If outcome is unknown, read the path before retrying. Does not generate or publish output.
+        Uses the same input as preview_item (universal kind="xml" or optional Dokiel kinds).
+        Rejects existing files/folders and broken links. Set create_parents=true only to
+        intentionally create missing enclosing folders. Create dependencies first.
+        Inspect write_applied, verified, status and content_matches after writing.
         """
         return invoke(
             "create_item", workspace=workspace, path=path, item=item, create_parents=create_parents

@@ -19,20 +19,14 @@ def package_files(root: Path) -> list[Path]:
             "pyproject.toml",
             "uv.lock",
             "README.md",
+            "README.en.md",
             ".env.example",
             ".python-version",
             "LICENSE",
             "THIRD_PARTY_NOTICES.md",
             "CONTRIBUTING.md",
             "SECURITY.md",
-            "docs/container-quickstart.md",
             "docs/releasing.md",
-            "deploy/scenari/compose.yaml",
-            "deploy/scenari/compose.tar-compat.yaml",
-            "deploy/scenari/Dockerfile.tar-compat",
-            "deploy/scenari/tar-compat.sh",
-            "deploy/scenari/.dockerignore",
-            "scripts/init_local.py",
             "scripts/run_plugin.py",
             "scripts/smoke_test.py",
             "scripts/write_smoke_test.py",
@@ -53,10 +47,15 @@ def package_files(root: Path) -> list[Path]:
     return sorted(set(selected))
 
 
+def _pep440_to_calver(version: str) -> str:
+    return "-".join(version.rsplit(".", 1))
+
+
 def build_plugin(root: Path, output: Path | None = None) -> Path:
     manifest = json.loads((root / "plugin.json").read_text())
     project = tomllib.loads((root / "pyproject.toml").read_text())
-    if manifest["version"] != project["project"]["version"]:
+    pkg_version = project["project"]["version"]
+    if manifest["version"] not in {pkg_version, _pep440_to_calver(pkg_version)}:
         raise ValueError("Plugin and Python package versions must agree.")
     files = package_files(root)
     relative_paths = {p.relative_to(root).as_posix() for p in files}

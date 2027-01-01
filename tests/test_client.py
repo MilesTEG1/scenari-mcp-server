@@ -14,11 +14,16 @@ def test_discovery_uses_actual_version_and_workspace_types(api):
         assert status["server"]["serverVersion"] == "6.5.4"
         assert status["compatibility"] == "6.5"
         assert status["read_only"] is True
+        assert len(status["workspaces"]) == 2
         assert len(status["dokiel_workspaces"]) == 1
-        assert client.list_workspaces(dokiel_only=False)["count"] == 2
+        assert client.list_workspaces()["count"] == 2
+        assert client.list_workspaces(model_filter="opale")["count"] == 1
+        assert client.list_workspaces(dokiel_only=True)["count"] == 1
         catalog = client.list_item_types("dokiel-test")
         models = {item["model"]: item for item in catalog["item_types"]}
-        assert {"dk_stepList", "dk_exercise", "dk_custom"} <= set(models)
+        assert {"cp_textActivity", "op_expM", "tz_case", "dk_stepList", "dk_custom"} <= set(models)
+        assert models["cp_textActivity"]["family"] == "canoprof"
+        assert models["op_expM"]["family"] == "opale"
         assert models["dk_stepList"]["label"] == "Procedure"
         assert "label" not in models["dk_custom"]  # Unknown installed types remain visible.
     assert all(method == "GET" for method, _ in api.requests)
@@ -140,14 +145,31 @@ def test_timeout_redacts_exception_and_is_bounded(api, monkeypatch):
     assert "private" not in str(caught.value)
 
 
-def test_rejects_unknown_workspace_non_dokiel_and_invalid_inputs(api):
+def test_workspace_tree_and_universal_workspace_access(api):
+    api.tree = {
+        "/": [
+            {"srcUri": "//Folder"},
+            {"srcUri": "//intro.unit", "itTi": "Intro", "itModel": "cp_textActivity"},
+        ],
+        "/Folder": [
+            {"srcUri": "//Folder/sub.unit", "itTi": "Sub", "itModel": "op_expM"},
+        ],
+    }
     with ScenariClient(api.settings) as client:
-        for workspace, code in [
-            ("Course", "WORKSPACE_NOT_FOUND"),
-            ("other-test", "UNSUPPORTED_MODEL"),
-        ]:
-            with pytest.raises(ScenariError, match=code):
-                client.list_items(workspace)
+        tree = client.get_workspace_tree("other-test", max_depth=2)
+        assert tree["count"] == 3
+        assert tree["truncated"] is False
+        assert [i["path"] for i in tree["items"]] == [
+            "/Folder",
+            "/intro.unit",
+            "/Folder/sub.unit",
+        ]
+
+
+def test_rejects_unknown_workspace_and_invalid_inputs(api):
+    with ScenariClient(api.settings) as client:
+        with pytest.raises(ScenariError, match="WORKSPACE_NOT_FOUND"):
+            client.list_items("Course")
         for path in ["relative.unit", "/a/../b", "https://host/file", "/bad\x00.unit"]:
             with pytest.raises(ScenariError, match="INVALID_REFERENCE"):
                 client.read_item("dokiel-test", path)

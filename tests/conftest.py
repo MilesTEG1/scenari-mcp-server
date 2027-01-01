@@ -72,6 +72,9 @@ def api():
                 self.reply(
                     200,
                     '<listSs xmlns="scenari">'
+                    '<ss model="cp_textActivity" sgn="@cp_textActivity#Xml"/>'
+                    '<ss model="op_expM" sgn="@op_expM#Xml"/>'
+                    '<ss model="tz_case" sgn="@tz_case#Xml"/>'
                     '<ss model="dk_stepList" sgn="@dk_stepList#Xml"/>'
                     '<ss model="dk_exercise" sgn="@dk_exercise#Xml"/>'
                     '<ss model="dk_custom" sgn="@dk_custom#Xml"/>'
@@ -95,11 +98,31 @@ def api():
                 return
             elif service == "search":
                 state.search_xml = qs["request"][0]
-                request = ET.fromstring(state.search_xml)
+                xml_for_parse = state.search_xml.replace(
+                    "<request>",
+                    '<request xmlns:sc="http://www.utc.fr/ics/scenari/v3/core">',
+                    1,
+                )
+                request = ET.fromstring(xml_for_parse)
                 select = request.find("select")
                 start = int(select.attrib["startOffset"])
                 size = int(select.attrib["max"])
-                rows = [[f"/topic{i}.unit", f"Topic {i}", "dk_concept"] for i in range(5)]
+                link_exp = request.find(".//exp[@type='LinkParents']")
+                if link_exp is not None:
+                    path_el = link_exp.find("path")
+                    target = (
+                        path_el.attrib.get("{http://www.utc.fr/ics/scenari/v3/core}refUri", "")
+                        if path_el is not None
+                        else ""
+                    )
+                    target_id = item_id(target) if target.startswith("/") else target
+                    rows = [
+                        [p, p.rsplit("/", 1)[-1], "xml"]
+                        for p, xml_body in state.items.items()
+                        if target in xml_body or target_id in xml_body
+                    ]
+                else:
+                    rows = [[f"/topic{i}.unit", f"Topic {i}", "dk_concept"] for i in range(5)]
                 result = {
                     "columns": ["srcUri", "itTi", "itModel"],
                     "results": rows[start : start + size],
@@ -111,11 +134,18 @@ def api():
                         ref = next((r for r in state.items if item_id(r) == ref), ref)
                     if ref in state.items:
                         root = ET.fromstring(state.items[ref])
+                        ns, local = root[0].tag[1:].split("}", 1)
+                        prefix = {
+                            "kelis.fr:dokiel": "dk_",
+                            "canope.fr:canoprof": "cp_",
+                            "utc.fr:ics/opale3": "op_",
+                            "kelis.fr:topaze": "tz_",
+                        }.get(ns, "dk_")
                         result = {
                             "srcUri": ref,
                             "srcSt": 1,
                             "srcId": item_id(ref),
-                            "itModel": "dk_" + root[0].tag.split("}")[1],
+                            "itModel": prefix + local,
                             "itSt": state.item_status,
                         }
                     elif ref in {"/", "/Folder"} or any(
@@ -133,13 +163,20 @@ def api():
                     self.reply(404, "private missing-item diagnostic")
                     return
                 if qs.get("format") == ["JSON"]:
-                    result = {
-                        "srcUri": "/",
-                        "ch": [
-                            {"srcUri": "//Folder"},
-                            {"srcUri": "//topic.unit", "itTi": "Topic", "itModel": "dk_concept"},
-                        ],
-                    }
+                    if getattr(state, "tree", None) is not None:
+                        result = {"srcUri": ref, "ch": state.tree.get(ref, [])}
+                    else:
+                        result = {
+                            "srcUri": "/",
+                            "ch": [
+                                {"srcUri": "//Folder"},
+                                {
+                                    "srcUri": "//topic.unit",
+                                    "itTi": "Topic",
+                                    "itModel": "dk_concept",
+                                },
+                            ],
+                        }
                 else:
                     self.reply(200, ITEM_XML)
                     return
